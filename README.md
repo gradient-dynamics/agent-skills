@@ -20,7 +20,6 @@ It stops instead of looping when a run isn't funded or can't succeed.
 | `.claude-plugin/plugin.json` | Claude Code plugin manifest (`gradient-dynamics`) |
 | `.mcp.json` | The plugin's MCP server: `https://api.gradient-dynamics.com/mcp` over HTTP, signing in with OAuth |
 | `.claude-plugin/marketplace.json` | Makes this repository a plugin marketplace (also named `gradient-dynamics`) that lists the plugin at the repository root |
-| `plugin.json`, `mcp.json` | The [Agent Plugins](https://agent-plugins.org) manifest and server for ChatGPT and Codex |
 
 ## Install
 
