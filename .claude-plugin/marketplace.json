@@ -1,6 +1,6 @@
 {
   "name": "gradient-dynamics",
-  "description": "Gradient Dynamics plugins for thermal and CFD simulation with AI agents.",
+  "description": "Gradient Dynamics plugins for thermal and CFD simulation.",
   "owner": {
     "name": "Gradient Dynamics"
   },
@@ -8,7 +8,7 @@
     {
       "name": "gradient-dynamics",
       "source": "./",
-      "description": "Gradient Dynamics MCP server (OAuth) plus the thermal-simulation skill: template or upload, inspect, estimate cost, mesh, simulate, read quality flags."
+      "description": "The Gradient Dynamics connector plus the thermal-simulation skill: template or upload, inspect, estimate cost, mesh, simulate, read quality flags."
     }
   ]
 }

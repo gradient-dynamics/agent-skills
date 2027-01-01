@@ -48,7 +48,7 @@ Without signing in, Claude can only browse templates and estimate costs.
 | `thermal-simulation` skill | When to simulate, the workflow, estimating before running, and when to stop |
 | Gradient Dynamics connector | The remote server at `https://api.gradient-dynamics.com/mcp`. You sign in through your browser |
 
-The plugin runs no programs on your computer and has no scripts.
+The plugin runs nothing on your computer.
 
 To set it up, or to use the connector or the skill in another app, see
 [Connect from Claude](https://docs.gradient-dynamics.com/connect/from-claude.html).

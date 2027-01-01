@@ -1,6 +1,6 @@
 ---
 name: thermal-simulation
-description: Runs thermal and CFD simulations of cooling hardware with the Gradient Dynamics MCP server, covering cold plates, heat sinks, battery-pack cooling, electronics enclosures and other liquid or air cooling. Use when the user wants temperatures, junction or case temperature against a limit, coolant temperature rise, pressure drop, flow distribution, heat transfer or conjugate heat transfer (CHT), or wants to compare cooling designs from a template or their own STEP or STL. Covers template or upload, geometry inspection, cost estimate, meshing, GPU simulation and reading quality flags, within a budget a person set. Not for hand calculations, electrical, structural or acoustic analysis, or arbitrary solver scripts.
+description: Runs thermal and CFD simulations of cooling hardware with the Gradient Dynamics MCP server, covering cold plates, heat sinks, battery-pack cooling, electronics enclosures and other liquid or air cooling. Use when the user wants temperatures, junction or case temperature against a limit, coolant temperature rise, pressure drop, flow distribution, heat transfer or conjugate heat transfer (CHT), or wants to compare cooling designs from a template or their own STEP or STL. Covers template or upload, geometry inspection, cost estimate, meshing, GPU simulation and reading quality flags, within a budget a person set. Not for hand calculations, electrical, structural or acoustic analysis, or running other solvers.
 compatibility: Requires the Gradient Dynamics connector, signed in for anything beyond discovery and estimates.
 metadata:
   author: gradient-dynamics
@@ -53,7 +53,7 @@ Use it when the user wants to:
    `get_capabilities`, `list_templates`, `get_template`, `get_request_schema`,
    `search_tools`, `get_tool_schema` and `estimate_cost`. For anything else, ask the
    user to sign in with their app's connect button; they can sign up there too.
-4. **Signing in happens in the browser,** so nothing secret belongs in the chat.
+4. **Signing in happens in the browser,** so there is nothing to paste into the chat.
 
 ## Workflow
 
@@ -74,7 +74,7 @@ If the user delegates choices, use reasonable stated assumptions and list them.
   bounds and output names. Then call `create_design_preview`, which creates a
   project if needed and shows a 3D viewer; continue a pending design with
   `get_design_preview`. The generic `cold_plate` template has a `Solid` body and a
-  `Coolant` body. It's a concept, not a verified GPU package.
+  `Coolant` body. It's a concept, not a verified design for a particular GPU.
 - **The user's CAD:** use `import_surface_attachment` for a file attached in chat
   (STL, STEP or 3MF). Use `open_surface_upload` only when the host can't hand the
   attachment over. Reuse an existing ready artifact rather than asking for another
@@ -87,7 +87,7 @@ If the user delegates choices, use reasonable stated assumptions and list them.
 - `inspect_mesh_geometry` returns actual component IDs, bounds in mm and
   watertightness. Structured internal-fluid, solid and CHT meshes must use these
   IDs.
-- `read_artifact_summary` on the design (`design.json`) shows outputs and mesh
+- `read_artifact_summary` on the design artifact shows outputs and mesh
   requirements.
 - `get_request_schema` with `operation: "mesh"`, then `"simulation"`, returns the
   exact contract, units and limits.
