@@ -1,19 +1,18 @@
 ---
 name: thermal-simulation
 description: Runs thermal and CFD simulations of cooling hardware with the Gradient Dynamics MCP server, covering cold plates, heat sinks, battery-pack cooling, electronics enclosures and other liquid or air cooling. Use when the user wants temperatures, junction or case temperature against a limit, coolant temperature rise, pressure drop, flow distribution, heat transfer or conjugate heat transfer (CHT), or wants to compare cooling designs from a template or their own STEP or STL. Covers template or upload, geometry inspection, cost estimate, meshing, GPU simulation and reading quality flags, within a budget a person set. Not for hand calculations, electrical, structural or acoustic analysis, or arbitrary solver scripts.
-compatibility: Requires network access to the Gradient Dynamics MCP server at https://api.gradient-dynamics.com/mcp (Streamable HTTP) and a signed-in connection (OAuth) or API key for anything beyond discovery and estimates.
+compatibility: Requires the Gradient Dynamics connector, signed in for anything beyond discovery and estimates.
 metadata:
   author: gradient-dynamics
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Thermal and CFD simulation with Gradient Dynamics
 
 Gradient Dynamics runs GPU-native CFD and conjugate heat transfer (CHT) for
-cooling hardware. You drive it through the MCP server
-`https://api.gradient-dynamics.com/mcp`. Meshing and simulation cost real money
-from a budget a person set, so **estimate first, get a yes, and never loop on
-failures.**
+cooling hardware. You drive it through the Gradient Dynamics connector's tools.
+Meshing and simulation cost real money from a budget a person set, so **estimate
+first, get a yes, and never loop on failures.**
 
 ## When to use this skill
 
@@ -37,8 +36,8 @@ Use it when the user wants to:
   check. Do those by hand, or use `estimate_cost` only if the user asks what a
   simulation would cost.
 - **Other physics:** structural, electrical, EMC, acoustic or chemistry analysis.
-- **Arbitrary solvers:** the server runs its own validated solvers on its own
-  inputs, with no OpenFOAM scripts, shell or custom code.
+- **Other solvers:** the connector runs Gradient Dynamics' own solvers. For the
+  user's OpenFOAM case or their own code, use whatever tools they have for it.
 - **Certification:** a single simulation is not a certification. Say so when the
   user treats one run as sign-off.
 
@@ -47,27 +46,14 @@ Use it when the user wants to:
 1. **Check the tools.** Look for tools such as `list_templates`, `estimate_cost`
    and `create_mesh`. If your client loads tools on demand, search for
    "Gradient Dynamics" or call `search_tools`.
-2. **If they're missing,** tell the user how to connect, and don't improvise
-   another route:
-   - **Claude Code:**
-     `claude mcp add --transport http gradient-dynamics https://api.gradient-dynamics.com/mcp`,
-     then `/mcp` → **Authenticate**.
-   - **Claude app:** Customize → Connectors → Add custom connector → the URL
-     above, with **Use Claude's published identity**.
-   - **Cursor:** `{"mcpServers":{"gradient-dynamics":{"url":"https://api.gradient-dynamics.com/mcp"}}}`
-     in `~/.cursor/mcp.json`.
-   - **Codex:** `[mcp_servers.gradient_dynamics]` with
-     `url = "https://api.gradient-dynamics.com/mcp"`, then
-     `codex mcp login gradient_dynamics`.
-   - **Headless:** `gd login`, or an API key set up as described in all options.
-   - **All options:** https://gradient-dynamics.com/llms.txt
+2. **If they're missing,** say that the Gradient Dynamics connector isn't connected
+   and ask the user to connect it. If they would rather go on without it, help with
+   the tools you have and say that the result isn't a Gradient Dynamics simulation.
 3. **Without signing in,** you can use discovery and estimates:
    `get_capabilities`, `list_templates`, `get_template`, `get_request_schema`,
-   `search_tools`, `get_tool_schema` and `estimate_cost`. Anything else returns
-   401. When that happens, ask the user to sign in through their client's
-   connect or authenticate button; the sign-up happens there too.
-4. **Never ask for an API key in chat,** never echo one, and never put one in a
-   URL or file the user might commit.
+   `search_tools`, `get_tool_schema` and `estimate_cost`. For anything else, ask the
+   user to sign in with their app's connect button; they can sign up there too.
+4. **Signing in happens in the browser,** so nothing secret belongs in the chat.
 
 ## Workflow
 
@@ -115,7 +101,7 @@ Call `estimate_cost` before every mesh, simulation or study:
 {"operation": "simulation", "simulation_type": "cht", "cells": 2000000}
 ```
 
-It returns A100-hours, £ and wall time as a low, expected and high range. Signed
+It returns credits and wall time as a low, expected and high range. Signed
 in, it also says whether the plan, credits and connection budget would admit the
 run. Tell the user the range and what's left in their budget, then ask: "Proceed?"
 Wait for an explicit yes, unless they have already approved a spending limit for
@@ -129,11 +115,13 @@ this task and you're inside it.
 3. Pick the engine:
    - `engine: "structured"`: stair-step or cut-cell; workflows external, internal,
      CHT and solid;
-   - `engine: "openfoam"`: snappyHexMesh with optional prism layers.
+   - `engine: "octree_prism"`: unstructured, with prism layers; the usual choice for
+     an unstructured request.
 
    Ask about consequential choices (stair-step or cut-cell, boundary layers, cell
    budget); otherwise disclose your defaults.
-4. Know the limits: at most 20 million cells, and less on the sandbox plan.
+4. Know the limits: up to 50 million cells unstructured and 20 million structured,
+   less on some plans. A simulation takes a mesh of up to 20 million cells.
    Leave the default ±30% cell-count tolerance unless asked.
 5. Poll `get_job` at least 5 seconds apart, and use `get_job_events` for
    progress.
@@ -199,8 +187,8 @@ never yields a "global optimum".
 
 | Signal | What it means | What to do |
 |---|---|---|
-| HTTP 401, or "sign in required" | The tool needs the user's account, or the sign-in expired | Ask the user to connect or authenticate in their client. Don't retry in a loop |
-| HTTP 402, or a tool error with `insufficient_allowance` | Not enough allowance or credit | **Stop.** Show the message, the estimate, `remaining` and the `top_up_url` or `upgrade_url`. A person can also ask for a payment link (`create_topup_link`); you never handle card details |
+| 401, or "sign in required" | The tool needs the user's account, or the sign-in expired | Ask the user to sign in again in their app. Don't retry in a loop |
+| 402, or a tool error with `insufficient_allowance` | Not enough allowance or credit | **Stop.** Show the message, the estimate, `remaining` and the `top_up_url` or `upgrade_url`. A person can also ask for a payment link (`create_topup_link`); you never handle card details |
 | `key_budget_exhausted` | This connection's own budget is used up | **Stop.** The person raises the budget in Studio → Developer |
 | `overage_cap_reached` | The organisation's monthly cap is reached | **Stop.** An admin decides |
 | `plan_limit_exceeded` (e.g. cells) | The request exceeds the plan | Offer a smaller mesh or the plan named in the error; never shrink the job silently |
@@ -210,8 +198,7 @@ never yields a "global optimum".
 | Job failed or diverged | The solver ran and failed | It's charged for the GPU time used. Report the evidence (`get_job_events`, the summary) and propose one change; don't auto-rerun |
 | 429 | Rate limited | Wait, honouring `Retry-After` if present, then continue at a slower pace |
 
-**Never retry with another API key or connection to get round a budget or a
-refusal.** Never switch the physics (for example CHT to external flow, or
+**Never switch to another connection to get round a budget or a refusal.** Never switch the physics (for example CHT to external flow, or
 internal to external) to get round a failure.
 
 ## Budget etiquette
@@ -240,6 +227,3 @@ internal to external) to get round a failure.
 | Monitor | `get_job`, `get_job_events`, `list_jobs`, `cancel_job`, `get_operation` |
 | Results | `read_artifact_summary`, `view_simulation_result`, `assemble_simulation_viewer`, `get_artifact_download` |
 | Studies | `plan_geometry_study`, `submit_study`, `plan_cold_plate`, `compare_cold_plate_candidates` |
-
-Full reference: https://docs.gradient-dynamics.com/connect/mcp-tools.html.
-Worked example: https://docs.gradient-dynamics.com/connect/quick-start-cold-plate.html.

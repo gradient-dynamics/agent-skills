@@ -1,8 +1,8 @@
 {
   "name": "gradient-dynamics",
   "displayName": "Gradient Dynamics",
-  "version": "0.1.0",
-  "description": "Thermal and CFD simulation for cooling hardware (cold plates, heat sinks, battery packs, electronics): the Gradient Dynamics MCP server plus a skill for designing, estimating, meshing and simulating within a human-set budget.",
+  "version": "0.1.1",
+  "description": "Design, mesh and simulate cooling hardware on your Gradient Dynamics account, within a credit budget you set. Its tools can spend credits, send job notices, and cancel or remove jobs.",
   "author": {
     "name": "Gradient Dynamics",
     "url": "https://gradient-dynamics.com"

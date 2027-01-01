@@ -1,57 +1,54 @@
-# Gradient Dynamics agent skills
+# Gradient Dynamics
 
-Skills and a Claude Code plugin that teach AI agents to run thermal and CFD
-simulations of cooling hardware with [Gradient Dynamics](https://gradient-dynamics.com).
-The hardware covered is cold plates, heat sinks, battery packs and electronics.
+Design, mesh and simulate cooling hardware from a conversation: cold plates, heat
+sinks, battery packs and electronics. This plugin adds the Gradient Dynamics
+connector and one skill, `thermal-simulation`, which teaches Claude the workflow.
 
-The agent:
+Claude can:
 
-1. picks a template or imports the user's CAD;
-2. inspects it for real component, zone and patch names;
-3. estimates the cost and asks before spending;
-4. meshes and runs GPU CFD or conjugate heat transfer;
-5. reports results with their convergence and quality flags.
+1. pick a template or import your CAD;
+2. inspect it for its real component, zone and patch names;
+3. estimate the cost and ask before spending;
+4. mesh it and run GPU flow or heat-transfer simulation;
+5. report results with their convergence and quality flags, and interactive 3D views.
 
-It stops instead of looping when a run isn't funded or can't succeed.
+It stops when a run isn't funded or can't succeed.
 
-| Path | What it is |
+## What it can do in your name
+
+The connector's tools act on your Gradient Dynamics account, after you sign in and
+choose a monthly budget for the connection.
+
+- **Spend credits.** Meshing, simulation, studies and predictions use your credits. If
+  your plan bills after use, they add to that bill. The skill asks for your yes to a cost
+  estimate first, and a run beyond the connection's budget is refused.
+- **Pay.** No tool takes a payment or changes your plan. One creates a checkout page
+  link, so you can choose to buy credits in your browser.
+- **Send.** The files and requirements you use are sent to Gradient Dynamics, which
+  stores them in your workspace. If you give a web address for job
+  notices, a signed notice goes there when the job finishes: its ID, status and credits
+  used, never your files or results. No tool sends email or messages.
+- **Publish.** Nothing is made public. A shared draft appears in your own workspace's
+  Design Studio, for your team to review. Results open through private viewer links:
+  anyone you give the full link to can open that view.
+- **Delete and cancel.** Tools can cancel a running job, file import or shared draft,
+  discard a mesh that is waiting for your decision, and remove a finished job from your
+  project. Removing a job keeps its files and billing history.
+- **Create and change.** Tools create projects, designs, meshes, simulations and
+  studies, rename jobs, and save edits to imported CAD as a new version. Your original
+  file is not changed.
+- **Change access.** No tool changes members, roles or sign-in details.
+
+Without signing in, Claude can only browse templates and estimate costs.
+
+## What's inside
+
+| Part | What it is |
 |---|---|
-| `skills/thermal-simulation/SKILL.md` | The `thermal-simulation` [Agent Skill](https://agentskills.io/specification): when to use it, the workflow, boundary tagging, estimate-before-run, budget etiquette and stopping rules |
-| `.claude-plugin/plugin.json` | Claude Code plugin manifest (`gradient-dynamics`) |
-| `.mcp.json` | The plugin's MCP server: `https://api.gradient-dynamics.com/mcp` over HTTP, signing in with OAuth |
-| `.claude-plugin/marketplace.json` | Makes this repository a plugin marketplace (also named `gradient-dynamics`) that lists the plugin at the repository root |
+| `thermal-simulation` skill | When to simulate, the workflow, estimating before running, and when to stop |
+| Gradient Dynamics connector | The remote server at `https://api.gradient-dynamics.com/mcp`. You sign in through your browser |
 
-## Install
+The plugin runs no programs on your computer and has no scripts.
 
-### Claude Code plugin (skill plus MCP server)
-
-```text
-/plugin marketplace add gradient-dynamics/agent-skills
-/plugin install gradient-dynamics@gradient-dynamics
-```
-
-Then run `/mcp`, select **gradient-dynamics** and choose **Authenticate**. You can
-sign in or create an account in the browser, then choose a budget for the
-connection.
-
-To try it from a local checkout, run `claude --plugin-dir ./agent-skills`.
-
-The plugin's server uses OAuth. To use an API key instead, see
+To set it up, or to use the connector or the skill in another app, see
 [Connect from Claude](https://docs.gradient-dynamics.com/connect/from-claude.html).
-
-### The skill only (any Agent Skills client)
-
-Copy `skills/thermal-simulation/` into your client's skills folder, for example
-`~/.claude/skills/thermal-simulation/` for Claude Code. The frontmatter uses only
-the portable Agent Skills fields: `name`, `description`, `compatibility` and
-`metadata`.
-
-With the open `skills` CLI:
-
-```sh
-npx skills add gradient-dynamics/agent-skills
-```
-
-The skill still needs the MCP server connected. See
-https://gradient-dynamics.com/llms.txt for Claude, Cursor, Codex, ChatGPT and
-headless setup.
