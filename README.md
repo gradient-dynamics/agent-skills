@@ -1,12 +1,14 @@
 # Gradient Dynamics
 
-Design, mesh and simulate cooling hardware from a conversation: cold plates, heat
-sinks, battery packs and electronics. This plugin adds the Gradient Dynamics
-connector and one skill, `thermal-simulation`, which teaches Claude the workflow.
+Run CFD and thermal simulation from a conversation, on almost any design: external
+aerodynamics, internal flow, pumps and fans, heat transfer and cooling. Examples include
+vehicles, wings, pipes, manifolds, heat sinks, cold plates and electronics. This plugin
+adds the Gradient Dynamics connector and one skill, `thermal-simulation`, which teaches
+Claude the workflow.
 
 Claude can:
 
-1. pick a template or import your CAD;
+1. design a part, pick a template or import your CAD;
 2. inspect it for its real component, zone and patch names;
 3. estimate the cost and ask before spending;
 4. mesh it and run GPU flow or heat-transfer simulation;

@@ -1,8 +1,8 @@
 {
   "name": "gradient-dynamics",
   "displayName": "Gradient Dynamics",
-  "version": "0.1.1",
-  "description": "Design, mesh and simulate cooling hardware on your Gradient Dynamics account, within a credit budget you set. Its tools can spend credits, send job notices, and cancel or remove jobs.",
+  "version": "0.1.2",
+  "description": "CFD and thermal simulation for almost any design, from aerodynamics and internal flow to pumps and cooling, on your Gradient Dynamics account and within a credit budget you set. Its tools can spend credits, send job notices, and cancel or remove jobs.",
   "author": {
     "name": "Gradient Dynamics",
     "url": "https://gradient-dynamics.com"
@@ -10,9 +10,9 @@
   "homepage": "https://docs.gradient-dynamics.com/connect/from-claude.html",
   "repository": "https://github.com/gradient-dynamics/agent-skills",
   "license": "MIT",
-  "keywords": ["thermal", "cfd", "heat-transfer", "cold-plate", "heat-sink", "battery", "electronics-cooling", "simulation", "mcp"],
+  "keywords": ["cfd", "thermal", "simulation", "aerodynamics", "fluid-dynamics", "heat-transfer", "meshing", "turbomachinery", "electronics-cooling", "mcp"],
   "icon": "./assets/icon.png",
-  "documentationUrl": "https://docs.gradient-dynamics.com/connect/quick-start-cold-plate.html",
+  "documentationUrl": "https://docs.gradient-dynamics.com/examples/index.html",
   "supportUrl": "https://gradient-dynamics.com/support",
   "privacyPolicyUrl": "https://gradient-dynamics.com/privacy",
   "termsOfServiceUrl": "https://gradient-dynamics.com/terms"

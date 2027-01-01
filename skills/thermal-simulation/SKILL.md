@@ -1,16 +1,16 @@
 ---
 name: thermal-simulation
-description: Runs thermal and CFD simulations of cooling hardware with the Gradient Dynamics MCP server, covering cold plates, heat sinks, battery-pack cooling, electronics enclosures and other liquid or air cooling. Use when the user wants temperatures, junction or case temperature against a limit, coolant temperature rise, pressure drop, flow distribution, heat transfer or conjugate heat transfer (CHT), or wants to compare cooling designs from a template or their own STEP or STL. Covers template or upload, geometry inspection, cost estimate, meshing, GPU simulation and reading quality flags, within a budget a person set. Not for hand calculations, electrical, structural or acoustic analysis, or running other solvers.
+description: Runs CFD and thermal simulations with the Gradient Dynamics MCP server, on almost any design, covering external aerodynamics (vehicles, wings), internal flow (pipes, ducts, manifolds, valves), pumps and fans, heat transfer and cooling (heat sinks, cold plates, battery packs, electronics). Use when the user wants drag, lift or forces, pressure drop, flow distribution, temperatures against a limit, heat transfer or conjugate heat transfer (CHT), or wants to compare designs from a template or their own STEP or STL. Covers template or upload, geometry inspection, cost estimate, meshing, GPU simulation and reading quality flags, within a budget a person set. Not for hand calculations, electrical, structural or acoustic analysis, or running other solvers.
 compatibility: Requires the Gradient Dynamics connector, signed in for anything beyond discovery and estimates.
 metadata:
   author: gradient-dynamics
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
-# Thermal and CFD simulation with Gradient Dynamics
+# CFD and thermal simulation with Gradient Dynamics
 
-Gradient Dynamics runs GPU-native CFD and conjugate heat transfer (CHT) for
-cooling hardware. You drive it through the Gradient Dynamics connector's tools.
+Gradient Dynamics runs GPU-native CFD and conjugate heat transfer (CHT) on almost any
+design; cooling hardware is one use among many. You drive it through the Gradient Dynamics connector's tools.
 Meshing and simulation cost real money from a budget a person set, so **estimate
 first, get a yes, and never loop on failures.**
 
@@ -18,13 +18,16 @@ first, get a yes, and never loop on failures.**
 
 Use it when the user wants to:
 
-- predict temperatures of a cold plate, heat sink, battery module, power
-  electronics (GPU, CPU, IGBT) or an enclosure under a given heat load and
-  coolant flow;
-- check a design against limits: maximum junction or case temperature, coolant
-  temperature rise, pressure drop, pump or fan budget;
-- compare cooling concepts (channel count, fin type, plate size) or run a small
-  parameter study;
+- find drag, lift, forces or pressure on a vehicle, wing or other body in an
+  external flow, from low speed to supersonic;
+- find the pressure drop, flow split or velocity through a pipe, duct, manifold or
+  valve, with a gas or a liquid;
+- see the flow through a pump, fan or impeller at a given speed;
+- predict temperatures under a given heat load and flow, for example in a heat
+  sink, cold plate, heat exchanger, battery module, electronics or an enclosure;
+- check a design against limits, such as drag, pressure drop, maximum temperature,
+  or a pump or fan budget;
+- compare design options or run a small parameter study;
 - run steady RANS, URANS or CHT flow on geometry they have (STEP or STL), or on a
   template;
 - see 3D results: geometry, mesh sections, temperature, pressure and velocity
@@ -61,16 +64,23 @@ Use it when the user wants to:
 
 Before any compute, ask for what changes the answer and isn't given:
 
-- heat load in W, and where it's applied (which face, component or zone);
-- coolant (water, water-glycol percentage, dielectric fluid or air), inlet
-  temperature, and flow rate (L/min or m/s);
-- limits: maximum temperature (junction or case), maximum pressure drop, envelope.
+- **always:** the fluid, the operating condition (speed, Mach number, flow rate or
+  pressure), its temperature, the results wanted and any limits;
+- **external flow:** the flow direction, whether there's a ground plane, and the
+  reference area and length for coefficients;
+- **rotating parts:** the rotation axis, direction and speed;
+- **heat transfer:** the heat load in W and where it's applied (which face,
+  component or zone), the solid materials, and the temperature limit.
 
 If the user delegates choices, use reasonable stated assumptions and list them.
 
 ### 1. Geometry
 
-- **Template:** call `list_templates`, then `get_template` for parameters,
+- **From scratch:** for any part without a fitting template, call
+  `search_design_library` (with `introduction: true` the first time), write the
+  design from the user's requirements, check it with `validate_geometry`, then call
+  `create_design_preview`.
+- **Template:** only when one fits. Call `list_templates`, then `get_template` for parameters,
   bounds and output names. Then call `create_design_preview`, which creates a
   project if needed and shows a 3D viewer; continue a pending design with
   `get_design_preview`. The generic `cold_plate` template has a `Solid` body and a
@@ -145,9 +155,10 @@ this task and you're inside it.
    - coolant: density, dynamic viscosity and molecular weight;
    - solid: conductivity, density and heat capacity.
 
-   Air-like defaults aren't a coolant. State the values you assumed.
-4. Check with `validate_simulation`. For GPU or IGBT designs from a brief with a
-   CSV heat map, use `prepare_cold_plate_simulation`. It assigns every heat-map
+   The defaults are for air, so for any liquid, with or without heat transfer, give
+   its own density and viscosity. State the values you assumed.
+4. Check with `validate_simulation`. For a cold plate from a brief with a CSV heat
+   map, use `prepare_cold_plate_simulation`. It assigns every heat-map
    cell to a solid zone exactly once and conserves total watts. Don't average
    hotspots without telling the user.
 
@@ -179,9 +190,9 @@ this task and you're inside it.
 
 `plan_geometry_study` validates up to 16 variants for free. `submit_study`
 submits chosen variants with one combined estimate, one budget check and a
-concurrency cap. Agree the number of cases and a total budget first. Only
-converged, usable results go into `compare_cold_plate_candidates`. A finite study
-never yields a "global optimum".
+concurrency cap. Agree the number of cases and a total budget first. Compare only
+converged, usable results; for cold plates, `compare_cold_plate_candidates` does
+this. A finite study never yields a "global optimum".
 
 ## Errors: when to stop
 
